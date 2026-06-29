@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TukuTuk · Shelf Price Calculator</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F6F6F6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#242424" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      color-scheme: light dark;
+      --bg:#F6F6F6; --surface:#FFFFFF; --sand:#EFEFEF; --sand2:#E7E7E7; --line:#DDDDDD; --line2:#CFCFCF;
+      --ink:#222222; --soft:#666666; --faint:#8A8A8A; --green:#2E5A3D; --green2:#214530;
+      --oak:#B5812F; --oak2:#8F6320; --clay:#AC4528; --clay2:#F4E0D8; --blue:#2B4C7E; --blue2:#E1E8F2;
+      --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.07);
+      --sans:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      --disp:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      --greenSoft:#E6EEE8; --navbg:rgba(255,255,255,.94); --barbg:rgba(246,246,246,.96);
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#121212; --surface:#1E1E1E; --sand:#2A2A2A; --sand2:#242424; --line:#373737; --line2:#4A4A4A;
+        --ink:#F3F3F3; --soft:#C7C7C7; --faint:#9C9C9C; --green:#2B2B2B; --green2:#F1F1F1;
+        --oak:#B08955; --oak2:#D4A15F; --clay:#E28A78; --clay2:#3A2421; --blue:#BFD0F5; --blue2:#2A3344;
+        --greenSoft:#303030; --navbg:rgba(30,30,30,.94); --barbg:rgba(18,18,18,.96);
+        --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+      }
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0} body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+    .app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(42,38,34,.06)}
+    .top{position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;display:flex;gap:12px;align-items:center}
+    .view{display:none;padding:16px 16px 98px}.view.active{display:block}.lead{font-size:13px;color:var(--soft);margin:0 0 14px}.muted{color:var(--faint)}
+    .btn{width:100%;border:none;border-radius:13px;padding:13px 14px;font-size:15px;font-weight:700;font-family:var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--green);color:#fff}.btn-ghost{background:transparent;color:var(--green2);border:1.5px solid var(--line2)}.btn-danger{background:transparent;color:var(--clay);border:1.5px solid var(--clay2)}.btn-small{padding:9px 11px;font-size:13px;border-radius:10px;width:auto}.btn-row{display:flex;gap:10px;align-items:center}.btn-row .btn{flex:1}
+    .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:560px;margin:0 auto;background:var(--navbg);border-top:1px solid var(--line);backdrop-filter:saturate(1.4) blur(10px);display:flex;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}.nav button{flex:1;border:0;background:none;border-radius:12px;padding:8px 4px;color:var(--faint);font-size:11px;font-weight:700;display:flex;flex-direction:column;gap:3px;align-items:center}.nav button.active{color:var(--green)}.nav svg{width:23px;height:23px}
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:15px;margin-bottom:14px}.panel-h{font-family:var(--disp);font-size:17px;font-weight:600;color:var(--green2);margin:0 0 4px;display:flex;gap:8px;align-items:center}.panel-sub{font-size:12.5px;color:var(--soft);margin:0 0 12px}.dot{width:8px;height:8px;background:var(--oak);border-radius:50%;display:inline-block;flex:0 0 auto}
+    label{display:block;font-size:12.5px;font-weight:700;color:var(--soft);margin-bottom:5px}.field{margin-bottom:12px}.field:last-child{margin-bottom:0}input,select{width:100%;border:1.5px solid transparent;background:var(--sand);color:var(--ink);font:16px var(--sans);border-radius:11px;padding:12px 13px;appearance:none;-webkit-appearance:none}input:focus,select:focus{outline:0;background:var(--surface);border-color:var(--green)}select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F665B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:38px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ipx{position:relative}.ipx input{padding-right:58px}.suf{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--faint);font-weight:700;pointer-events:none}.hint{font-size:11.5px;color:var(--faint);margin-top:4px}
+    .card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--oak);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}.thumb-img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--sand);border:1px solid var(--line);flex:0 0 auto}.card-head{padding:13px;display:flex;gap:12px;align-items:center;cursor:pointer}.thumb{width:52px;height:52px;border-radius:12px;background:var(--sand);border:1px solid var(--line);display:grid;place-items:center;color:var(--oak2);flex:0 0 auto}.thumb svg{width:24px;height:24px}.meta{flex:1;min-width:0}.meta .name{font-family:var(--disp);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta .sub{font-size:12.5px;color:var(--soft);margin-top:2px}.mini{border:0;border-radius:10px;width:36px;height:36px;background:var(--sand);color:var(--green2);display:grid;place-items:center;cursor:pointer}.mini svg{width:18px;height:18px}.width-list{border-top:1px solid var(--line);background:var(--sand2);display:none}.card.open .width-list{display:block}.wrow{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:baseline}.wrow:first-child{border-top:0}.wrow .w{font-weight:800}.ship-mini{font-size:11px;color:var(--faint);font-weight:700;margin-top:2px}.wrow .cost{font-family:var(--disp);font-size:18px;font-weight:700;color:var(--oak2);text-align:right}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-size:11.5px;font-weight:700;border-radius:999px;background:var(--sand);color:var(--soft);padding:5px 8px}.empty{text-align:center;padding:46px 20px;color:var(--soft)}.empty h3{font-family:var(--disp);font-size:19px;color:var(--ink);margin:0 0 6px}.empty p{font-size:14px;margin:0 0 15px}
+    .material-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;margin-bottom:10px}.material-card .topline{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}.material-title{font-weight:800;color:var(--ink)}.badge{font-size:11.5px;font-weight:800;border-radius:999px;background:var(--blue2);color:var(--blue);padding:4px 7px;white-space:nowrap}.badge.amount{background:var(--sand);color:var(--oak2)}.material-actions{display:flex;gap:8px;margin-top:10px}.material-actions .btn{flex:1}
+    .overlay{position:fixed;inset:0;z-index:80;max-width:560px;margin:0 auto;background:var(--bg);display:none;flex-direction:column}.overlay.open{display:flex}.ed-top{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;display:flex;align-items:center;gap:10px}.iconbtn{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}.iconbtn svg{width:19px;height:19px}.ed-title{font-family:var(--disp);font-size:18px;font-weight:600;flex:1}.ed-body{padding:14px 16px 96px;overflow:auto;flex:1;-webkit-overflow-scrolling:touch}.savebar{position:sticky;bottom:0;background:var(--barbg);border-top:1px solid var(--line);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;z-index:4}.savebar .btn{flex:1}.savebar .del{flex:0 0 52px;padding:13px 0}
+    .checks{display:grid;gap:8px}.checkrow{display:flex;gap:9px;align-items:center;background:var(--sand);border:1px solid transparent;border-radius:12px;padding:10px 12px}.checkrow.used{background:var(--green);color:#fff;border-color:var(--green)}.checkrow input{width:20px;height:20px;padding:0;accent-color:var(--green)}.checkrow.used input{accent-color:#fff}.checkrow span{font-size:14px;font-weight:700}.checkrow .tick{margin-left:auto;font-weight:900;font-size:18px;display:none}.checkrow.used .tick{display:block}.material-toggle{margin-bottom:10px}.selected-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.selected-summary .empty-sel{font-size:12.5px;color:var(--faint);font-weight:700}.collapsible{display:none}.collapsible.open{display:block}.photo-wrap{position:relative;border:1.5px dashed var(--line2);border-radius:18px;overflow:hidden;background:var(--sand2);aspect-ratio:16/9;display:grid;place-items:center;margin-bottom:14px;cursor:pointer}.photo-wrap.has{border-style:solid;border-color:var(--line)}.photo-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.photo-cta{text-align:center;color:var(--oak2);padding:14px;z-index:1}.photo-cta svg{width:31px;height:31px;margin-bottom:6px}.photo-cta .t{font-weight:800;color:var(--ink);font-size:14px}.photo-cta .s{font-size:12px;color:var(--soft);margin-top:2px}.photo-edit{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(33,69,48,.92);color:#fff;border:0;border-radius:11px;padding:8px 12px;font-size:12.5px;font-weight:800;display:flex;gap:6px;align-items:center;cursor:pointer}.photo-edit svg{width:15px;height:15px}.width-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}.width-card.collapsed .width-body{display:none}.width-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 12px;background:var(--surface)}.width-toggle{border:0;background:transparent;text-align:left;padding:0;cursor:pointer;min-width:0;font-family:inherit;color:var(--ink)}.width-title-line{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--green2)}.width-chev{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:8px;background:var(--sand);color:var(--green2);font-size:13px;transition:.15s}.width-card:not(.collapsed) .width-chev{transform:rotate(90deg)}.width-title{font-family:var(--disp);font-size:18px}.width-summary{display:block;font-size:11.5px;color:var(--soft);font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.width-head .btn{height:42px;width:42px;padding:0}.width-top{display:grid;grid-template-columns:1fr;gap:10px;align-items:end;padding:0 12px 12px}.width-tools{display:flex;gap:8px;margin:0 0 12px}.width-tools .btn{padding:10px 12px;font-size:13px}.mat-values{border-top:1px solid var(--line);background:var(--sand2);padding:12px}.mval{display:grid;grid-template-columns:1fr 145px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mval:last-child{border-bottom:0}.mval-name{font-size:14px;font-weight:800}.mval-sub{font-size:11.5px;color:var(--faint)}.mval input{text-align:right;padding:10px 58px 10px 11px;font-size:15px}.preview{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line);font-size:13px;color:var(--soft);font-weight:700}.preview b{font-family:var(--disp);font-size:18px;color:var(--oak2)}.warn{background:var(--clay2);color:var(--clay);font-size:12px;border-radius:11px;padding:9px 11px;margin-top:8px}.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);z-index:100;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 20px 50px rgba(42,38,34,.18)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  
+    .cost-section{border-top:1px dashed var(--line);padding:10px 12px 12px;background:var(--surface)}.sect-title{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.35px;color:var(--green2);margin:0 0 8px}.preview-stack{display:block}.preview-stack div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.preview-stack div+div{border-top:1px solid var(--line)}.preview-stack b{font-family:var(--disp);font-size:17px;color:var(--oak2)}
+
+    .price-row{grid-template-columns:78px 1fr;align-items:stretch}.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.price-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.price-grid span{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.3px;color:var(--soft)}.price-grid b{display:block;font-family:var(--disp);font-size:20px;color:var(--oak2);line-height:1.05;margin-top:2px}.price-grid small{display:block;font-size:10.5px;color:var(--faint);font-weight:800;margin-top:3px}.dual-price-grid{gap:9px}.market-price{padding:8px 7px}.market-title{color:var(--green2)!important;margin-bottom:5px}.price-option{background:var(--sand2);border-radius:10px;padding:7px 6px;margin-top:6px}.price-option.included{background:var(--greenSoft)}.price-option small{font-size:10px;color:var(--soft);text-transform:uppercase;font-weight:900}.price-option .before-price{font-size:24px;color:var(--green2);line-height:1;margin-top:2px}.price-option em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--faint);margin-top:3px}.ship-note{font-size:10px;color:var(--faint);font-weight:800;margin-top:6px}.preview-stack .before-promo b{font-size:22px;color:var(--green2)}.preview-stack .before-promo span{font-weight:900;color:var(--green2)}.formula-note{font-size:11.5px;color:var(--soft);background:var(--sand);border-radius:10px;padding:9px 11px;margin-top:8px}.pricing-section{background:var(--surface)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="10"/><line x1="15" y1="15" x2="15" y2="20"/></svg></div>
+    <div class="brand"><h1>TukuTuk</h1><p>Shelf Price Calculator</p></div>
+  </header>
+
+  <section id="view-catalog" class="view active">
+    <p class="lead"><b>Instrukcja:</b> dodaj model, wybierz materiały, wpisz koszty przy szerokościach i użyj większej ceny „przed promocją” do oferty.</p>
+    <p class="lead muted" style="margin-top:-6px">TukuTuk Shelf Price Calculator</p>
+    <button class="btn btn-primary" id="btn-new-model">+ Nowy model regału</button>
+    <div id="catalog" style="margin-top:14px"></div>
+  </section>
+
+  <section id="view-materials" class="view">
+    <div class="panel">
+      <h2 class="panel-h"><span class="dot"></span>Dodaj materiał do bazy</h2>
+      <p class="panel-sub">Materiały z tej bazy wybierzesz później przy konkretnym modelu regału.</p>
+      <div class="field"><label>Nazwa materiału</label><input id="new-mat-name" type="text" placeholder="np. Listwa bukowa"></div>
+      <div class="row2">
+        <div class="field"><label>Typ liczenia</label><select id="new-mat-type"><option value="amount">Kwota ręczna w zł</option><option value="unit">Sztuki × cena</option></select></div>
+        <div class="field"><label>Cena za sztukę</label><div class="ipx"><input id="new-mat-price" type="number" inputmode="decimal" step="0.01" value="0" disabled><span class="suf">zł</span></div></div>
+      </div>
+      <button class="btn btn-primary" id="btn-add-material">Dodaj materiał</button>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-h"><span class="dot"></span>Baza materiałów</h2>
+      <p class="panel-sub">Możesz zmienić nazwę, typ albo cenę jednostkową. Snapfix zostaje jako sztuki × 1,75 zł, ale możesz to edytować.</p>
+      <div id="materials-list"></div>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button id="nav-catalog" class="active" onclick="switchView('catalog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/></svg>Katalog</button>
+    <button id="nav-materials" onclick="switchView('materials')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Materiały</button>
+  </nav>
+</div>
+
+<div class="overlay" id="editor">
+  <div class="ed-top">
+    <button class="iconbtn" id="ed-close" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="ed-title" id="ed-title">Nowy model</div>
+  </div>
+  <div class="ed-body">
+    <div class="panel">
+      <h2 class="panel-h"><span class="dot"></span>Model</h2>
+      <div class="photo-wrap" id="photo-wrap">
+        <div class="photo-cta" id="photo-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div class="t">Dodaj zdjęcie modelu</div><div class="s">Pokaże się w katalogu</div>
+        </div>
+        <img id="photo-img" alt="" style="display:none">
+        <button class="photo-edit" id="photo-change" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Zmień</button>
+        <input type="file" id="photo-input" accept="image/*" style="display:none">
+      </div>
+      <div class="field"><label>Nazwa modelu</label><input id="model-name" type="text" placeholder="np. Regał Montessori"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-h"><span class="dot"></span>Materiały tego modelu</h2>
+      <p class="panel-sub">Wybierz zestaw materiałów raz dla modelu. Lista jest zwijana, a wybrane materiały mają ptaszek.</p>
+      <div id="selected-materials-summary" class="selected-summary"></div>
+      <button class="btn btn-ghost material-toggle" id="toggle-model-materials" type="button">Pokaż / ukryj listę materiałów</button>
+      <div id="model-materials-wrap" class="collapsible"><div id="model-materials" class="checks"></div></div>
+      <div class="warn" id="no-materials-warn" style="display:none">Najpierw dodaj materiały w zakładce „Materiały”.</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-h"><span class="dot"></span>Szerokości modelu</h2>
+      <p class="panel-sub">Szerokości są dowolne i należą tylko do tego modelu, np. 70 cm albo 73 cm.</p>
+      <div class="width-tools"><button class="btn btn-ghost" id="btn-collapse-widths" type="button">Zwiń wszystkie</button><button class="btn btn-ghost" id="btn-expand-widths" type="button">Rozwiń wszystkie</button></div>
+      <div id="widths-list"></div>
+      <button class="btn btn-ghost" id="btn-add-width">+ Dodaj szerokość</button>
+    </div>
+  </div>
+  <div class="savebar">
+    <button class="btn btn-danger del" id="btn-delete-model" title="Usuń model" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+    <button class="btn btn-primary" id="btn-save-model">Zapisz model</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCqbeju9I2NSScP0727zlHc5GqGmG17KHA",
+  authDomain: "tukutuk-cennik.firebaseapp.com",
+  projectId: "tukutuk-cennik",
+  storageBucket: "tukutuk-cennik.firebasestorage.app",
+  messagingSenderId: "541723097140",
+  appId: "1:541723097140:web:e3800a5c4d259ca57bf261",
+  measurementId: "G-R4ZCF82DCF"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const DEFAULT_MATERIALS = [
+  { id:'mat_sklejka_15', name:'Sklejka 15mm', type:'amount', unitPrice:0, sort:10 },
+  { id:'mat_sklejka_18', name:'Sklejka 18mm', type:'amount', unitPrice:0, sort:20 },
+  { id:'mat_mdf_19', name:'MDF 19mm', type:'amount', unitPrice:0, sort:30 },
+  { id:'mat_mdf_16', name:'MDF 16mm', type:'amount', unitPrice:0, sort:40 },
+  { id:'mat_farba', name:'Farba', type:'amount', unitPrice:0, sort:50 },
+  { id:'mat_snapfix', name:'Snapfix', type:'unit', unitPrice:1.75, sort:60 }
+];
+
+let settings = { eurRate: 4.10, version: 2, step: 5 };
+let materials = [];
+let models = [];
+let draft = null;
+let editId = null;
+let editPhoto = null;
+let materialPickerOpen = true;
+
+const num = v => { const n = parseFloat(String(v ?? '').replace(',','.')); return Number.isFinite(n) ? n : 0; };
+const money = n => (Number.isFinite(n)?n:0).toLocaleString('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:2});
+const euro = n => Math.ceil(Number.isFinite(n)?n:0).toLocaleString('pl-PL',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const genId = (p='id') => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const matById = id => materials.find(m => m.id === id);
+const WIDTH_COSTS = [
+  { key:'labor', label:'Robocizna' },
+  { key:'packing', label:'Pakowanie' },
+  { key:'other', label:'Inne' },
+  { key:'ad', label:'Reklama na 1 produkt' },
+  { key:'profit', label:'Zysk' }
+];
+const DEFAULT_SHIPPING = { weightKg:0, euCost:0, euMode:'separate', usaCost:0, usaMode:'included' };
+const DEFAULT_PRICING = { dutyPct:0, commissionPct:0, promoPct:25 };
+const SHIP_MODE_LABELS = { separate:'płatna osobno', included:'wliczona w cenę' };
+
+function materialCost(mat, value){
+  if(!mat) return 0;
+  if(mat.type === 'unit') return num(value) * num(mat.unitPrice);
+  return num(value);
+}
+function widthMaterialCost(w, model){
+  return (model.materialIds || []).reduce((sum, id) => sum + materialCost(matById(id), (w.values || {})[id]), 0);
+}
+function widthExtraCost(w){
+  const c = w.costs || {};
+  return WIDTH_COSTS.reduce((sum, item) => sum + num(c[item.key]), 0);
+}
+function widthProductCost(w, model){
+  return widthMaterialCost(w, model) + widthExtraCost(w);
+}
+function ship(w){ return { ...DEFAULT_SHIPPING, ...(w.shipping || {}) }; }
+function priceCfg(w){ return { ...DEFAULT_PRICING, ...(w.pricing || {}) }; }
+function safeRate(pct){ const p = num(pct) / 100; return p >= 0.99 ? 0.99 : Math.max(0, p); }
+function targetWithCommission(need, commissionPct){ return need / (1 - safeRate(commissionPct)); }
+function targetPricePLN(w, model, market){
+  const productCost = widthProductCost(w, model);
+  const sh = ship(w);
+  const cfg = priceCfg(w);
+  const shippingCost = market === 'usa' ? num(sh.usaCost) : num(sh.euCost);
+  const mode = market === 'usa' ? sh.usaMode : sh.euMode;
+  const duty = market === 'usa' ? productCost * safeRate(cfg.dutyPct) : 0;
+  const needProduct = productCost + duty;
+  if(mode === 'included') return targetWithCommission(needProduct + shippingCost, cfg.commissionPct);
+  return targetWithCommission(needProduct, cfg.commissionPct) + shippingCost;
+}
+function beforePromoPLN(w, model, market){
+  const sh = ship(w);
+  const cfg = priceCfg(w);
+  const promo = safeRate(cfg.promoPct);
+  if(promo <= 0) return targetPricePLN(w, model, market);
+  const productCost = widthProductCost(w, model);
+  const shippingCost = market === 'usa' ? num(sh.usaCost) : num(sh.euCost);
+  const mode = market === 'usa' ? sh.usaMode : sh.euMode;
+  const duty = market === 'usa' ? productCost * safeRate(cfg.dutyPct) : 0;
+  const needProduct = productCost + duty;
+  if(mode === 'included'){
+    return targetWithCommission(needProduct + shippingCost, cfg.commissionPct) / (1 - promo);
+  }
+  return targetWithCommission(needProduct, cfg.commissionPct) / (1 - promo) + shippingCost;
+}
+function listingTargetPricePLN(w, model, market, mode){
+  const productCost = widthProductCost(w, model);
+  const sh = ship(w);
+  const cfg = priceCfg(w);
+  const shippingCost = market === 'usa' ? num(sh.usaCost) : num(sh.euCost);
+  const duty = market === 'usa' ? productCost * safeRate(cfg.dutyPct) : 0;
+  const needProduct = productCost + duty;
+  if(mode === 'included') return targetWithCommission(needProduct + shippingCost, cfg.commissionPct);
+  return targetWithCommission(needProduct, cfg.commissionPct);
+}
+function listingBeforePromoPLN(w, model, market, mode){
+  const cfg = priceCfg(w);
+  const promo = safeRate(cfg.promoPct);
+  const target = listingTargetPricePLN(w, model, market, mode);
+  if(promo <= 0) return target;
+  return target / (1 - promo);
+}
+function eurValue(pln){ return num(pln) / num(settings.eurRate || 4.10); }
+function priceResult(w, model, market){
+  const target = targetPricePLN(w, model, market);
+  const before = beforePromoPLN(w, model, market);
+  return { targetPLN:target, beforePLN:before, targetEUR:eurValue(target), beforeEUR:eurValue(before) };
+}
+function listingPriceResult(w, model, market, mode){
+  const target = listingTargetPricePLN(w, model, market, mode);
+  const before = listingBeforePromoPLN(w, model, market, mode);
+  return { targetPLN:target, beforePLN:before, targetEUR:eurValue(target), beforeEUR:eurValue(before) };
+}
+function sortMaterials(arr){ return [...arr].sort((a,b)=>(a.sort||0)-(b.sort||0) || a.name.localeCompare(b.name,'pl')); }
+
+const Store = {
+  async ensureSettings(){
+    const ref = doc(db,'settings_v2','main');
+    const snap = await getDoc(ref);
+    if(snap.exists()) settings = { ...settings, ...snap.data() };
+    else await setDoc(ref, settings);
+  },
+  async loadMaterials(){
+    const qs = await getDocs(collection(db,'materials_v2'));
+    materials = qs.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(materials.length === 0){
+      for(const m of DEFAULT_MATERIALS) await setDoc(doc(db,'materials_v2',m.id), m);
+      materials = DEFAULT_MATERIALS.map(m => ({...m}));
+    }
+    materials = sortMaterials(materials);
+  },
+  async saveMaterial(m){ await setDoc(doc(db,'materials_v2',m.id), m); },
+  async deleteMaterial(id){ await deleteDoc(doc(db,'materials_v2',id)); },
+  async loadModels(){
+    const qs = await getDocs(collection(db,'models_v2'));
+    models = qs.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b)=>(a.name||'').localeCompare(b.name||'','pl'));
+  },
+  async saveModel(m){ await setDoc(doc(db,'models_v2',m.id), m); },
+  async deleteModel(id){ await deleteDoc(doc(db,'models_v2',id)); }
+};
+
+async function init(){
+  try{
+    await Store.ensureSettings();
+    await Store.loadMaterials();
+    await Store.loadModels();
+    renderAll();
+  }catch(e){ console.error(e); toast('Błąd synchronizacji z Firebase'); }
+}
+
+function renderAll(){ renderCatalog(); renderMaterials(); if(draft) { renderModelMaterials(); renderWidths(); } }
+
+function renderCatalog(){
+  const el = document.getElementById('catalog');
+  if(models.length === 0){
+    el.innerHTML = `<div class="empty"><h3>Brak modeli</h3><p>Dodaj pierwszy model i jego szerokości.</p></div>`;
+    return;
+  }
+  el.innerHTML = models.map(m => {
+    const mats = (m.materialIds||[]).map(id=>matById(id)?.name).filter(Boolean);
+    const rows = (m.widths||[]).slice().sort((a,b)=>num(a.widthCm)-num(b.widthCm)).map(w => {
+      const sh = ship(w);
+      const cfg = priceCfg(w);
+      const euProduct = listingPriceResult(w,m,'eu','separate');
+      const euIncluded = listingPriceResult(w,m,'eu','included');
+      const usaProduct = listingPriceResult(w,m,'usa','separate');
+      const usaIncluded = listingPriceResult(w,m,'usa','included');
+      const promoLabel = num(cfg.promoPct) ? `${num(cfg.promoPct)}%` : 'brak';
+      const priceBox = (title, product, included, shipCost) => `<div class="market-price"><span class="market-title">${title}</span><div class="price-option"><small>produkt</small><b class="before-price">${euro(product.beforeEUR)}</b><em>po promo: ${euro(product.targetEUR)}</em></div><div class="price-option included"><small>z wysyłką w cenie</small><b class="before-price">${euro(included.beforeEUR)}</b><em>po promo: ${euro(included.targetEUR)}</em></div><div class="ship-note">wysyłka: ${money(shipCost)}</div></div>`;
+      return `<div class="wrow price-row"><div class="w">${esc(w.widthCm)} <span class="muted">cm</span><div class="ship-mini">${num(sh.weightKg)?esc(sh.weightKg)+' kg · ':''}koszt ${money(widthProductCost(w,m))} · promo ${promoLabel}</div></div><div class="price-grid dual-price-grid">${priceBox('Europa', euProduct, euIncluded, num(sh.euCost))}${priceBox('USA', usaProduct, usaIncluded, num(sh.usaCost))}</div></div>`;
+    }).join('') || `<div class="wrow"><div class="muted">Brak szerokości</div><div></div></div>`;
+    const thumb = m.photo ? `<img class="thumb-img" src="${m.photo}" alt="">` : `<div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/></svg></div>`;
+    return `<div class="card" id="card-${m.id}">
+      <div class="card-head" data-card="${m.id}">
+        ${thumb}
+        <div class="meta"><div class="name">${esc(m.name||'Model')}</div><div class="sub">${(m.widths||[]).length} szerokości · ${mats.length} materiałów</div><div class="chips">${mats.slice(0,5).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}${mats.length>5?`<span class="chip">+${mats.length-5}</span>`:''}</div></div>
+        <button class="mini" data-edit="${m.id}" aria-label="Edytuj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      </div>
+      <div class="width-list">${rows}</div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-card]').forEach(x => x.addEventListener('click', e => {
+    if(e.target.closest('[data-edit]')) return;
+    document.getElementById('card-'+x.dataset.card)?.classList.toggle('open');
+  }));
+  el.querySelectorAll('[data-edit]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEditor(x.dataset.edit); }));
+}
+
+function renderMaterials(){
+  const el = document.getElementById('materials-list');
+  el.innerHTML = sortMaterials(materials).map(m => `
+    <div class="material-card" data-mat="${m.id}">
+      <div class="topline"><div class="material-title">${esc(m.name)}</div><span class="badge ${m.type==='amount'?'amount':''}">${m.type==='unit'?'sztuki × cena':'kwota zł'}</span></div>
+      <div class="field"><label>Nazwa</label><input class="mat-name" value="${esc(m.name)}"></div>
+      <div class="row2">
+        <div class="field"><label>Typ</label><select class="mat-type"><option value="amount" ${m.type==='amount'?'selected':''}>Kwota ręczna w zł</option><option value="unit" ${m.type==='unit'?'selected':''}>Sztuki × cena</option></select></div>
+        <div class="field"><label>Cena za sztukę</label><div class="ipx"><input class="mat-price" type="number" inputmode="decimal" step="0.01" value="${num(m.unitPrice)}" ${m.type==='amount'?'disabled':''}><span class="suf">zł</span></div></div>
+      </div>
+      <div class="material-actions"><button class="btn btn-ghost btn-small mat-save">Zapisz</button><button class="btn btn-danger btn-small mat-delete">Usuń</button></div>
+    </div>`).join('') || '<p class="lead">Brak materiałów.</p>';
+
+  el.querySelectorAll('[data-mat]').forEach(card => {
+    const id = card.dataset.mat;
+    const m = materials.find(x=>x.id===id);
+    const typeSel = card.querySelector('.mat-type');
+    const priceInp = card.querySelector('.mat-price');
+    typeSel.addEventListener('change',()=>{ priceInp.disabled = typeSel.value === 'amount'; if(typeSel.value==='amount') priceInp.value = '0'; });
+    card.querySelector('.mat-save').addEventListener('click', async()=>{
+      const updated = { ...m, name:card.querySelector('.mat-name').value.trim(), type:typeSel.value, unitPrice:typeSel.value==='unit'?num(priceInp.value):0 };
+      if(!updated.name){ toast('Wpisz nazwę materiału'); return; }
+      await Store.saveMaterial(updated);
+      await Store.loadMaterials(); renderAll(); toast('Materiał zapisany');
+    });
+    card.querySelector('.mat-delete').addEventListener('click', async()=>{
+      if(!confirm('Usunąć materiał z bazy? Jeśli jest użyty w modelu, zniknie z listy wyboru, ale stare wartości modeli zostaną w danych.')) return;
+      await Store.deleteMaterial(id);
+      await Store.loadMaterials(); renderAll(); toast('Materiał usunięty');
+    });
+  });
+}
+
+function openEditor(id=null){
+  editId = id;
+  const src = id ? models.find(m=>m.id===id) : null;
+  draft = src ? JSON.parse(JSON.stringify(src)) : { id:null, name:'', photo:null, materialIds:[], widths:[] };
+  draft.materialIds = draft.materialIds || [];
+  draft.widths = draft.widths || [];
+  editPhoto = draft.photo || null;
+  materialPickerOpen = draft.materialIds.length === 0;
+  document.getElementById('ed-title').textContent = src ? (src.name||'Model') : 'Nowy model';
+  document.getElementById('model-name').value = draft.name || '';
+  document.getElementById('btn-delete-model').style.display = src ? 'flex' : 'none';
+  renderPhoto(); renderModelMaterials(); renderWidths();
+  document.getElementById('editor').classList.add('open');
+}
+function closeEditor(){ document.getElementById('editor').classList.remove('open'); draft=null; editId=null; editPhoto=null; }
+
+function renderModelMaterials(){
+  const box = document.getElementById('model-materials');
+  const wrap = document.getElementById('model-materials-wrap');
+  const summary = document.getElementById('selected-materials-summary');
+  const toggle = document.getElementById('toggle-model-materials');
+  document.getElementById('no-materials-warn').style.display = materials.length ? 'none' : 'block';
+  wrap.classList.toggle('open', materialPickerOpen);
+  toggle.textContent = materialPickerOpen ? 'Ukryj listę materiałów' : 'Pokaż listę materiałów';
+  toggle.onclick = () => { materialPickerOpen = !materialPickerOpen; wrap.classList.toggle('open', materialPickerOpen); toggle.textContent = materialPickerOpen ? 'Ukryj listę materiałów' : 'Pokaż listę materiałów'; };
+
+  const selectedNames = (draft.materialIds||[]).map(id=>matById(id)?.name).filter(Boolean);
+  summary.innerHTML = selectedNames.length
+    ? selectedNames.map(n=>`<span class="chip">✓ ${esc(n)}</span>`).join('')
+    : '<span class="empty-sel">Nie wybrano jeszcze materiałów.</span>';
+
+  box.innerHTML = sortMaterials(materials).map(m => {
+    const checked = draft.materialIds.includes(m.id);
+    return `<label class="checkrow ${checked?'used':''}"><input type="checkbox" data-mid="${m.id}" ${checked?'checked':''}><span>${esc(m.name)} <small class="muted">${m.type==='unit'?'· sztuki × '+money(num(m.unitPrice)):'· kwota zł'}</small></span><span class="tick">✓</span></label>`;
+  }).join('');
+  box.querySelectorAll('input[type="checkbox"]').forEach(chk => chk.addEventListener('change',()=>{
+    const id = chk.dataset.mid;
+    if(chk.checked && !draft.materialIds.includes(id)) draft.materialIds.push(id);
+    if(!chk.checked) draft.materialIds = draft.materialIds.filter(x=>x!==id);
+    syncWidthValues(); renderModelMaterials(); renderWidths();
+  }));
+}
+
+function syncWidthValues(){
+  for(const w of draft.widths){
+    w.values = w.values || {};
+    w.costs = w.costs || {};
+    draft.materialIds.forEach(id => { if(w.values[id] == null) w.values[id] = 0; });
+    WIDTH_COSTS.forEach(item => { if(w.costs[item.key] == null) w.costs[item.key] = 0; });
+    w.shipping = { ...DEFAULT_SHIPPING, ...(w.shipping || {}) };
+    w.pricing = { ...DEFAULT_PRICING, ...(w.pricing || {}) };
+  }
+}
+
+function renderWidths(){
+  const list = document.getElementById('widths-list');
+  syncWidthValues();
+  if(draft.widths.length === 0){ list.innerHTML = '<p class="lead">Dodaj pierwszą szerokość, np. 70 cm albo 73 cm.</p>'; return; }
+  list.innerHTML = draft.widths.map((w,idx)=> widthCardHtml(w,idx)).join('');
+  list.querySelectorAll('.width-card').forEach(card => {
+    const idx = +card.dataset.idx;
+    const w = draft.widths[idx];
+    card.querySelector('.width-toggle').addEventListener('click',()=>{ w._collapsed = !card.classList.contains('collapsed'); card.classList.toggle('collapsed', w._collapsed); });
+    card.querySelector('.width-cm').addEventListener('input', e => { w.widthCm = num(e.target.value); updateWidthPreview(card,w); });
+    card.querySelector('.del-width').addEventListener('click',()=>{ draft.widths.splice(idx,1); renderWidths(); });
+    card.querySelectorAll('[data-value-mid]').forEach(inp => inp.addEventListener('input', e => { w.values[e.target.dataset.valueMid] = num(e.target.value); updateWidthPreview(card,w); }));
+    card.querySelectorAll('[data-extra]').forEach(inp => inp.addEventListener('input', e => { w.costs = w.costs || {}; w.costs[e.target.dataset.extra] = num(e.target.value); updateWidthPreview(card,w); }));
+    card.querySelectorAll('[data-ship]').forEach(inp => {
+      const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, e => { w.shipping = { ...DEFAULT_SHIPPING, ...(w.shipping || {}) }; const key=e.target.dataset.ship; w.shipping[key] = key.endsWith('Mode') ? e.target.value : num(e.target.value); updateWidthPreview(card,w); });
+    });
+    card.querySelectorAll('[data-price]').forEach(inp => {
+      const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, e => { w.pricing = { ...DEFAULT_PRICING, ...(w.pricing || {}) }; const key=e.target.dataset.price; w.pricing[key] = num(e.target.value); updateWidthPreview(card,w); });
+    });
+    updateWidthPreview(card,w);
+  });
+}
+
+function widthCardHtml(w,idx){
+  const selected = draft.materialIds || [];
+  const inputs = selected.length ? selected.map(id => {
+    const m = matById(id);
+    if(!m) return '';
+    const val = (w.values||{})[id] ?? '';
+    const valAttr = num(val) ? esc(String(val)) : '';
+    const sub = m.type === 'unit' ? `${money(num(m.unitPrice))} / szt.` : 'wpisz koszt w zł';
+    const suffix = m.type === 'unit' ? 'szt.' : 'zł';
+    const inputMode = m.type === 'unit' ? 'numeric' : 'decimal';
+    return `<div class="mval"><div><div class="mval-name">${esc(m.name)}</div><div class="mval-sub">${sub}</div></div><div class="ipx"><input data-value-mid="${id}" type="number" inputmode="${inputMode}" step="1" value="${valAttr}" placeholder="0"><span class="suf">${suffix}</span></div></div>`;
+  }).join('') : `<div class="warn">Wybierz materiały modelu powyżej. Potem pojawią się tutaj pola dla każdej szerokości.</div>`;
+  const collapsed = w._collapsed !== false;
+  return `<div class="width-card ${collapsed?'collapsed':''}" data-idx="${idx}">
+    <div class="width-head">
+      <button class="width-toggle" type="button" aria-label="Zwiń lub rozwiń szerokość">
+        <span class="width-title-line"><span class="width-chev">›</span><span class="width-title">${w.widthCm ? esc(w.widthCm)+' cm' : 'Nowa szerokość'}</span></span>
+        <span class="width-summary">—</span>
+      </button>
+      <button class="btn btn-danger del-width" title="Usuń szerokość">−</button>
+    </div>
+    <div class="width-body">
+      <div class="width-top">
+        <div><label>Szerokość</label><div class="ipx"><input class="width-cm" type="number" inputmode="decimal" step="1" value="${w.widthCm || ''}" placeholder="70"><span class="suf">cm</span></div></div>
+      </div>
+      <div class="mat-values">${inputs}</div>
+      <div class="cost-section">
+        <div class="sect-title">Koszty dodatkowe tej szerokości</div>
+        ${extraInputsHtml(w)}
+      </div>
+      <div class="cost-section ship-section">
+        <div class="sect-title">Waga i wysyłka tej szerokości</div>
+        ${shippingInputsHtml(w)}
+      </div>
+      <div class="cost-section pricing-section">
+        <div class="sect-title">Cło, prowizja i promocja</div>
+        ${pricingInputsHtml(w)}
+      </div>
+      <div class="preview preview-stack">
+        <div><span>Koszt materiałów</span><b class="width-material-cost">—</b></div>
+        <div><span>Koszt produktu razem</span><b class="width-cost">—</b></div>
+        <div><span>Waga paczki</span><b class="width-weight">—</b></div>
+        <div><span>Wysyłka Europa</span><b class="width-eu-ship">—</b></div>
+        <div><span>Wysyłka USA</span><b class="width-usa-ship">—</b></div>
+        <div><span>Europa</span><b class="price-eu-target">—</b></div>
+        <div class="before-promo"><span>Europa przed promocją</span><b class="price-eu-before">—</b></div>
+        <div><span>USA</span><b class="price-usa-target">—</b></div>
+        <div class="before-promo"><span>USA przed promocją</span><b class="price-usa-before">—</b></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function extraInputsHtml(w){
+  const c = w.costs || {};
+  return WIDTH_COSTS.map(item => {
+    const val = c[item.key] ?? '';
+    const valAttr = num(val) ? esc(String(val)) : '';
+    return `<div class="mval"><div><div class="mval-name">${esc(item.label)}</div><div class="mval-sub">wpisz koszt w zł</div></div><div class="ipx"><input data-extra="${item.key}" type="number" inputmode="decimal" step="1" value="${valAttr}" placeholder="0"><span class="suf">zł</span></div></div>`;
+  }).join('');
+}
+
+function shippingInputsHtml(w){
+  const sh = ship(w);
+  const weightAttr = num(sh.weightKg) ? esc(String(sh.weightKg)) : '';
+  const euAttr = num(sh.euCost) ? esc(String(sh.euCost)) : '';
+  const usaAttr = num(sh.usaCost) ? esc(String(sh.usaCost)) : '';
+  const modeOptions = value => `<option value="separate" ${value==='separate'?'selected':''}>Płatna osobno</option><option value="included" ${value==='included'?'selected':''}>Wliczona w cenę</option>`;
+  return `
+    <div class="mval"><div><div class="mval-name">Waga paczki</div><div class="mval-sub">na razie tylko zapis, później pod cennik</div></div><div class="ipx"><input data-ship="weightKg" type="number" inputmode="decimal" step="0.1" value="${weightAttr}" placeholder="0"><span class="suf">kg</span></div></div>
+    <div class="mval"><div><div class="mval-name">Wysyłka Europa</div><div class="mval-sub">koszt wpisywany ręcznie</div></div><div class="ipx"><input data-ship="euCost" type="number" inputmode="decimal" step="1" value="${euAttr}" placeholder="0"><span class="suf">zł</span></div></div>
+    <div class="mval"><div><div class="mval-name">Tryb Europa</div><div class="mval-sub">czy wysyłka jest w cenie oferty</div></div><select data-ship="euMode">${modeOptions(sh.euMode)}</select></div>
+    <div class="mval"><div><div class="mval-name">Wysyłka USA</div><div class="mval-sub">koszt wpisywany ręcznie</div></div><div class="ipx"><input data-ship="usaCost" type="number" inputmode="decimal" step="1" value="${usaAttr}" placeholder="0"><span class="suf">zł</span></div></div>
+    <div class="mval"><div><div class="mval-name">Tryb USA</div><div class="mval-sub">czy wysyłka jest w cenie oferty</div></div><select data-ship="usaMode">${modeOptions(sh.usaMode)}</select></div>`;
+}
+
+function pricingInputsHtml(w){
+  const cfg = priceCfg(w);
+  const dutyAttr = num(cfg.dutyPct) ? esc(String(cfg.dutyPct)) : '';
+  const commAttr = num(cfg.commissionPct) ? esc(String(cfg.commissionPct)) : '';
+  const promo = num(cfg.promoPct);
+  return `
+    <div class="mval"><div><div class="mval-name">Cło USA</div><div class="mval-sub">procent doliczany tylko do USA</div></div><div class="ipx"><input data-price="dutyPct" type="number" inputmode="decimal" step="0.1" value="${dutyAttr}" placeholder="0"><span class="suf">%</span></div></div>
+    <div class="mval"><div><div class="mval-name">Prowizja marketplace</div><div class="mval-sub">liczona od tyłu, wspólna dla EU i USA</div></div><div class="ipx"><input data-price="commissionPct" type="number" inputmode="decimal" step="0.1" value="${commAttr}" placeholder="0"><span class="suf">%</span></div></div>
+    <div class="mval"><div><div class="mval-name">Promocja</div><div class="mval-sub">pokaże cenę przed promocją</div></div><select data-price="promoPct"><option value="0" ${promo===0?'selected':''}>Brak</option><option value="25" ${promo===25?'selected':''}>25%</option><option value="30" ${promo===30?'selected':''}>30%</option></select></div>
+    <div class="formula-note">Kurs: 1 € = ${num(settings.eurRate || 4.10).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})} zł. Ceny w € są zaokrąglane w górę.</div>`;
+}
+
+function renderPhoto(){
+  const wrap=document.getElementById('photo-wrap'), img=document.getElementById('photo-img'), cta=document.getElementById('photo-cta'), ch=document.getElementById('photo-change');
+  if(editPhoto){ img.src=editPhoto; img.style.display='block'; cta.style.display='none'; ch.style.display='flex'; wrap.classList.add('has'); }
+  else { img.removeAttribute('src'); img.style.display='none'; cta.style.display='block'; ch.style.display='none'; wrap.classList.remove('has'); }
+}
+function compressImage(file,maxDim=1000,q=0.72){
+  return new Promise((res,rej)=>{
+    const rd=new FileReader();
+    rd.onload=()=>{ const im=new Image(); im.onload=()=>{ let {width:w,height:h}=im; if(w>h && w>maxDim){ h=Math.round(h*maxDim/w); w=maxDim; } else if(h>=w && h>maxDim){ w=Math.round(w*maxDim/h); h=maxDim; } const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h); res(cv.toDataURL('image/jpeg',q)); }; im.onerror=rej; im.src=rd.result; };
+    rd.onerror=rej; rd.readAsDataURL(file);
+  });
+}
+
+function updateWidthHeader(card,w){
+  const title = card.querySelector('.width-title');
+  const summary = card.querySelector('.width-summary');
+  if(title) title.textContent = num(w.widthCm) ? `${num(w.widthCm)} cm` : 'Nowa szerokość';
+  if(summary){
+    const cfg = priceCfg(w);
+    const promoLabel = num(cfg.promoPct) ? `${num(cfg.promoPct)}%` : 'brak';
+    const eu = listingPriceResult(w,draft,'eu','included');
+    const usa = listingPriceResult(w,draft,'usa','included');
+    summary.textContent = `koszt ${money(widthProductCost(w,draft))} · EU przed ${euro(eu.beforeEUR)} · USA przed ${euro(usa.beforeEUR)} · promo ${promoLabel}`;
+  }
+}
+
+function updateWidthPreview(card,w){
+  updateWidthHeader(card,w);
+  const matEl = card.querySelector('.width-material-cost');
+  const sh = ship(w);
+  const cfg = priceCfg(w);
+  const promoLabel = num(cfg.promoPct) ? `${num(cfg.promoPct)}%` : 'brak';
+  const eu = priceResult(w,draft,'eu');
+  const usa = priceResult(w,draft,'usa');
+  if(matEl) matEl.textContent = money(widthMaterialCost(w,draft));
+  card.querySelector('.width-cost').textContent = money(widthProductCost(w,draft));
+  card.querySelector('.width-weight').textContent = num(sh.weightKg) ? `${esc(sh.weightKg)} kg` : '—';
+  card.querySelector('.width-eu-ship').textContent = `${money(num(sh.euCost))} · ${SHIP_MODE_LABELS[sh.euMode] || '—'}`;
+  card.querySelector('.width-usa-ship').textContent = `${money(num(sh.usaCost))} · ${SHIP_MODE_LABELS[sh.usaMode] || '—'}`;
+  card.querySelector('.price-eu-target').textContent = euro(eu.targetEUR);
+  card.querySelector('.price-eu-before').textContent = `${euro(eu.beforeEUR)} (${promoLabel})`;
+  card.querySelector('.price-usa-target').textContent = euro(usa.targetEUR);
+  card.querySelector('.price-usa-before').textContent = `${euro(usa.beforeEUR)} (${promoLabel})`;
+}
+
+async function addMaterial(){
+  const name = document.getElementById('new-mat-name').value.trim();
+  const type = document.getElementById('new-mat-type').value;
+  const unitPrice = type === 'unit' ? num(document.getElementById('new-mat-price').value) : 0;
+  if(!name){ toast('Wpisz nazwę materiału'); return; }
+  const m = { id:genId('mat'), name, type, unitPrice, sort: Date.now() };
+  await Store.saveMaterial(m);
+  document.getElementById('new-mat-name').value='';
+  document.getElementById('new-mat-type').value='amount';
+  document.getElementById('new-mat-price').value='0';
+  document.getElementById('new-mat-price').disabled=true;
+  await Store.loadMaterials(); renderAll(); toast('Dodano materiał');
+}
+
+async function saveModel(){
+  if(!draft) return;
+  draft.name = document.getElementById('model-name').value.trim();
+  draft.photo = editPhoto || null;
+  if(!draft.name){ toast('Wpisz nazwę modelu'); return; }
+  if(!draft.id) draft.id = genId('model');
+  syncWidthValues();
+  draft.widths = draft.widths.map(w => {
+    const sh = ship(w);
+    const cfg = priceCfg(w);
+    const clean = { id:w.id || genId('width'), widthCm:num(w.widthCm), values:{}, costs:{}, shipping:{
+      weightKg:num(sh.weightKg),
+      euCost:num(sh.euCost),
+      euMode: sh.euMode === 'separate' ? 'separate' : 'included',
+      usaCost:num(sh.usaCost),
+      usaMode: sh.usaMode === 'separate' ? 'separate' : 'included'
+    }, pricing:{
+      dutyPct:num(cfg.dutyPct),
+      commissionPct:num(cfg.commissionPct),
+      promoPct:[0,25,30].includes(num(cfg.promoPct)) ? num(cfg.promoPct) : 25
+    } };
+    draft.materialIds.forEach(id => clean.values[id] = num((w.values||{})[id]));
+    WIDTH_COSTS.forEach(item => clean.costs[item.key] = num((w.costs||{})[item.key]));
+    return clean;
+  }).filter(w => w.widthCm > 0);
+  await Store.saveModel(draft);
+  await Store.loadModels(); closeEditor(); renderCatalog(); switchView('catalog'); toast('Model zapisany');
+}
+
+async function deleteModel(){
+  if(!editId) return;
+  if(!confirm('Usunąć model?')) return;
+  await Store.deleteModel(editId);
+  await Store.loadModels(); closeEditor(); renderCatalog(); toast('Model usunięty');
+}
+
+window.switchView = function(v){
+  document.getElementById('view-catalog').classList.toggle('active',v==='catalog');
+  document.getElementById('view-materials').classList.toggle('active',v==='materials');
+  document.getElementById('nav-catalog').classList.toggle('active',v==='catalog');
+  document.getElementById('nav-materials').classList.toggle('active',v==='materials');
+  window.scrollTo(0,0);
+}
+
+let toastT; function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+document.getElementById('btn-new-model').addEventListener('click',()=>openEditor(null));
+document.getElementById('ed-close').addEventListener('click',closeEditor);
+document.getElementById('btn-save-model').addEventListener('click',saveModel);
+document.getElementById('btn-delete-model').addEventListener('click',deleteModel);
+document.getElementById('btn-add-width').addEventListener('click',()=>{ draft.widths.push({ id:genId('width'), widthCm:'', values:{}, costs:{}, shipping:{...DEFAULT_SHIPPING}, pricing:{...DEFAULT_PRICING}, _collapsed:false }); syncWidthValues(); renderWidths(); setTimeout(()=>document.getElementById('widths-list').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'}),50); });
+document.getElementById('btn-collapse-widths').addEventListener('click',()=>{ if(!draft) return; draft.widths.forEach(w=>w._collapsed=true); renderWidths(); });
+document.getElementById('btn-expand-widths').addEventListener('click',()=>{ if(!draft) return; draft.widths.forEach(w=>w._collapsed=false); renderWidths(); });
+document.getElementById('btn-add-material').addEventListener('click',addMaterial);
+document.getElementById('new-mat-type').addEventListener('change', e => { const p=document.getElementById('new-mat-price'); p.disabled = e.target.value === 'amount'; if(p.disabled) p.value='0'; });
+document.addEventListener('focusin', e => { if(e.target.matches('input[type="number"]')) setTimeout(()=>e.target.select(),0); });
+document.getElementById('photo-wrap').addEventListener('click', e=>{ if(e.target.id==='photo-change' || e.target.closest('#photo-change')) return; document.getElementById('photo-input').click(); });
+document.getElementById('photo-change').addEventListener('click', e=>{ e.stopPropagation(); document.getElementById('photo-input').click(); });
+document.getElementById('photo-input').addEventListener('change', async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ editPhoto=await compressImage(f); renderPhoto(); }catch(err){ console.error(err); toast('Nie udało się wczytać zdjęcia'); } e.target.value=''; });
+
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Błąd Service Workera',err))); }
+init();
+</script>
+</body>
+</html>

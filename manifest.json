@@ -1,0 +1,15 @@
+{
+  "short_name": "TukuTuk",
+  "name": "TukuTuk Shelf Price Calculator",
+  "icons": [
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "start_url": ".",
+  "scope": ".",
+  "background_color": "#F6F6F6",
+  "theme_color": "#242424",
+  "display": "standalone",
+  "orientation": "portrait"
+}
